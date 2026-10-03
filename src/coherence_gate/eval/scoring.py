@@ -12,6 +12,7 @@ from ..types import Family, FindingType, Lane
 
 if TYPE_CHECKING:
     from ..pipeline import DocumentResult, RunContext
+    from ..schema_loader import Schema
 
 RED = "🔴"
 GREEN = "🟢"
@@ -93,7 +94,7 @@ class EvalResult:
                 "planted_detail": self.planted_detail, "false_flag_detail": self.false_flag_detail}
 
 
-def _truth_equal(truth_val: Any, nf, schema=None) -> bool:
+def _truth_equal(truth_val: Any, nf, schema: Schema) -> bool:
     if truth_val == "ABSENT":
         return bool(nf.absent) and not nf.malformed
     if nf.absent or nf.malformed:
@@ -101,17 +102,18 @@ def _truth_equal(truth_val: Any, nf, schema=None) -> bool:
     return normalize.values_equal(nf.value, _canon_truth(nf.key, truth_val, schema))
 
 
-def _canon_truth(key: str, v: Any, schema=None) -> Any:
-    """Truth files are canonical already; pass through the normalizer so Decimal/str forms agree."""
-    from ..schema_loader import load_schema
-    schema = schema or load_schema()
+def _canon_truth(key: str, v: Any, schema: Schema) -> Any:
+    """Truth files are canonical already; pass through the normalizer so Decimal/str forms agree.
+    `schema` is the DOCUMENT's product schema (ctx.schemas[product_type]); there is no default,
+    because falling back to the note schema would KeyError on an option field (or worse, normalize
+    it under the wrong spec) and score it as a miss."""
     try:
         return normalize.normalize_value(schema.spec(key), v)
     except normalize.NormalizeError:
         return v
 
 
-def score(manifest: dict, results: dict[str, "DocumentResult"], ctx: "RunContext", golden: Path) -> EvalResult:
+def score(manifest: dict, results: dict[str, DocumentResult], ctx: RunContext, golden: Path) -> EvalResult:
     docs = [d for d in manifest["documents"] if d["id"] in results]
     schema_of = {d["id"]: ctx.schemas[d.get("product_type", "note")] for d in docs}
     keys_of = {d["id"]: schema_of[d["id"]].comparison_keys for d in docs}          # extraction keys

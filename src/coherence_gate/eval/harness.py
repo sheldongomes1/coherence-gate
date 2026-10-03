@@ -10,7 +10,6 @@ from ..booking.client import DirectBookingClient
 from ..config import Config, load_config
 from ..extract.base import StubExtractor
 from ..pipeline import DocumentResult, RunContext, recheck_document, run_document
-from ..schema_loader import load_schema
 from ..trace import Tracer
 from ..types import Family
 from . import scoring
@@ -59,7 +58,7 @@ def build_context(golden: Path, out_dir: Path, *, stub: bool, config: Config | N
     if source == "pdf" or reference:
         from ..ingest import get_parser
         parser = get_parser(parser_name)
-    ctx = RunContext(run_id=run_id, out_dir=run_dir, config=config, tracer=tracer, schema=load_schema(),
+    ctx = RunContext(run_id=run_id, out_dir=run_dir, config=config, tracer=tracer,
                      booking=booking, extractors=extractors, triage=triage,
                      source=source, parser=parser, parsed_dir=golden / "parsed")
     # wanted even on a stub run: `check_reference` then reports every index claim as NOT_EVALUABLE with

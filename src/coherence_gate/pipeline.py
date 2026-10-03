@@ -24,11 +24,10 @@ class RunContext:
     out_dir: Path
     config: Config
     tracer: Tracer
-    schema: Schema
     booking: BookingClient
     extractors: dict[Family, Extractor]
     triage: Any | None = None  # TriageAgent (S3)
-    schemas: dict[str, Schema] = field(default_factory=all_schemas)  # product_type -> schema (CS3)
+    schemas: dict[str, Schema] = field(default_factory=all_schemas)  # product_type -> schema, from schema/products.json (CS3); the ONLY schema source
     reference: Any | None = None  # reference.ReferenceRules when the Versa lane is on (CS4)
     reference_wanted: bool = False  # the lane was requested; if reference is None the load failed (traced per document)
     source: str = "txt"         # "pdf" -> parse stage; "txt" -> read the canonical .txt (ablation / fallback)

@@ -11,7 +11,6 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from ..config import ROOT, ModelPin
 from ..extract.schema_guard import display_span
-from ..schema_loader import load_schema
 from ..trace import Tracer, run_with_deadline
 from ..types import BookingLookup, Finding, TriageNote
 
